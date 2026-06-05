@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zoopt.KZ — Оптово-розничный зоомагазин в Казахстане</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans flex flex-col min-h-screen justify-between">
+
+    <div id="toast-container"></div>
+
+    <header class="bg-white shadow-md sticky top-0 z-40 w-full">
+        <div class="bg-green-600 text-white px-4 py-2 text-sm flex justify-between items-center hidden md:flex">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-location-dot"></i>
+                <span>Ваш город:</span>
+                <select id="citySelect" class="bg-green-700 text-white rounded px-2 py-1 outline-none border border-green-500 cursor-pointer">
+                    <option value="Алматы">Алматы</option>
+                    <option value="Астана">Астана</option>
+                    <option value="Шымкент">Шымкент</option>
+                    <option value="Караганда">Караганда</option>
+                </select>
+            </div>
+            <div>Доставка по Казахстану при заказе от 10 000 ₸ бесплатно!</div>
+            <div class="flex space-x-4">
+                <a href="#" onclick="UI.showSection('delivery-info')" class="hover:underline">Доставка и оплата</a>
+                <a href="#" onclick="UI.showSection('contacts-info')" class="hover:underline">Контакты</a>
+            </div>
+        </div>
+
+        <div class="container mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+            <a href="#" onclick="UI.showSection('main-page')" class="flex items-center space-x-2 text-2xl font-black text-green-600 tracking-wide">
+                <i class="fa-solid fa-paw text-orange-500 text-3xl"></i>
+                <span>Zoo<span class="text-orange-500">opt</span>.KZ</span>
+            </a>
+
+            <div class="flex-1 max-w-xl min-w-[280px]">
+                <div class="relative">
+                    <input type="text" id="searchInput" placeholder="Поиск корма или игрушки..." class="w-full px-4 py-2 border-2 border-green-500 rounded-full focus:outline-none focus:ring-2 focus:ring-orange-400">
+                    <button onclick="App.handleSearch()" class="absolute right-2 top-1/2 -translate-y-1/2 bg-orange-500 hover:bg-orange-600 text-white px-4 py-1.5 rounded-full">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-6">
+                <button onclick="UI.showSection('catalog-page')" class="flex flex-col items-center text-gray-600 hover:text-green-600 transition-colors">
+                    <i class="fa-solid fa-layer-group text-xl"></i>
+                    <span class="text-xs mt-1">Каталог</span>
+                </button>
+                <button onclick="UI.openFavorites()" class="flex flex-col items-center text-gray-600 hover:text-red-500 transition-colors relative">
+                    <i class="fa-solid fa-heart text-xl"></i>
+                    <span class="text-xs mt-1">Избранное</span>
+                    <span id="favBadge" class="absolute -top-1 -right-2 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+                </button>
+                <button onclick="UI.openCartModal()" class="flex flex-col items-center text-gray-600 hover:text-orange-500 transition-colors relative">
+                    <i class="fa-solid fa-basket-shopping text-xl"></i>
+                    <span class="text-xs mt-1">Корзина</span>
+                    <span id="cartBadge" class="absolute -top-1 -right-2 bg-orange-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+                </button>
+                <button id="authBtn" onclick="Auth.openAuthModal()" class="flex flex-col items-center text-gray-600 hover:text-green-600 transition-colors">
+                    <i class="fa-solid fa-user text-xl"></i>
+                    <span id="authBtnText" class="text-xs mt-1">Войти</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto px-4 py-6">
+
+        <section id="main-page" class="space-y-10 page-section">
+            <div class="bg-gradient-to-r from-green-500 to-emerald-600 rounded-3xl p-8 md:p-12 text-white flex flex-col md:flex-row items-center justify-between shadow-lg relative overflow-hidden">
+                <div class="space-y-4 max-w-lg z-10">
+                    <span class="bg-orange-500 text-xs uppercase font-bold px-3 py-1 rounded-full">Акция</span>
+                    <h1 class="text-3xl md:text-5xl font-black leading-tight">Счастливый питомец — сытый питомец!</h1>
+                    <p class="text-emerald-50 text-sm">Скидки до -30% на премиальные линейки товаров.</p>
+                    <button onclick="UI.showSection('catalog-page')" class="bg-orange-500 hover:bg-orange-600 text-white font-bold px-6 py-3 rounded-xl transition-all">В каталог <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                </div>
+                <div class="mt-6 md:mt-0 text-8xl opacity-90 select-none">🐱🐶</div>
+            </div>
+
+            <div>
+                <h2 class="text-2xl font-extrabold text-gray-800 mb-6">🐱 Быстрый выбор категории</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4" id="quickCategories"></div>
+            </div>
+
+            <div>
+                <h2 class="text-2xl font-extrabold text-gray-800 mb-6">🔥 Топовые товары</h2>
+                <div id="hitsContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6"></div>
+            </div>
+        </section>
+
+        <section id="catalog-page" class="space-y-6 page-section hidden">
+            <h1 class="text-3xl font-black text-gray-800">Каталог продукции</h1>
+            <div class="flex flex-col lg:flex-row gap-6">
+                <aside class="w-full lg:w-1/4 bg-white p-6 rounded-2xl shadow-sm border h-fit space-y-6">
+                    <div>
+                        <h3 class="font-bold text-gray-700 mb-3">Категории</h3>
+                        <div id="filterCategories" class="space-y-2 flex flex-col"></div>
+                    </div>
+                    <hr class="border-gray-100">
+                    <div>
+                        <h3 class="font-bold text-gray-700 mb-3">Бренд</h3>
+                        <div id="filterBrands" class="space-y-2"></div>
+                    </div>
+                    <hr class="border-gray-100">
+                    <div>
+                        <h3 class="font-bold text-gray-700 mb-3">Цена до</h3>
+                        <input type="range" id="filterPriceRange" min="500" max="40000" step="500" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-green-600">
+                        <div class="flex justify-between text-xs text-gray-500 mt-2">
+                            <span>500 ₸</span><span id="priceRangeValue" class="font-bold text-green-600">40000 ₸</span>
+                        </div>
+                    </div>
+                    <button onclick="App.resetFilters()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2 rounded-xl text-sm">Сбросить</button>
+                </aside>
+
+                <div class="w-full lg:w-3/4">
+                    <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"></div>
+                    <div id="emptyCatalogMessage" class="hidden text-center py-12 text-gray-500">
+                        <i class="fa-solid fa-magnifying-glass text-4xl mb-3 block text-gray-300"></i> Ничего не найдено.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cabinet-page" class="page-section hidden max-w-4xl mx-auto">
+            <div class="bg-white p-6 rounded-3xl shadow-sm border">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-6 mb-6 gap-4">
+                    <div>
+                        <h1 class="text-3xl font-black text-gray-800">Личный кабинет</h1>
+                        <p class="text-gray-500 text-sm">Добро пожаловать, <span id="cabWelcomeName" class="font-bold text-green-600">Пользователь</span></p>
+                    </div>
+                    <button onclick="Auth.logout()" class="bg-red-50 hover:bg-red-100 text-red-600 font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-right-from-bracket"></i> Выйти
+                    </button>
+                </div>
+
+                <div class="flex border-b mb-6 space-x-6 text-sm">
+                    <button onclick="UI.switchCabTab('profile')" id="tabBtn-profile" class="pb-2 active-tab">Данные аккаунта</button>
+                    <button onclick="UI.switchCabTab('orders')" id="tabBtn-orders" class="pb-2 text-gray-500">История заказов</button>
+                </div>
+
+                <div id="cabTab-profile" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-gray-50 p-4 rounded-xl border">
+                        <span class="text-xs text-gray-400 block mb-1">Имя</span><span id="cabName" class="font-semibold">-</span>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-xl border">
+                        <span class="text-xs text-gray-400 block mb-1">Email</span><span id="cabEmail" class="font-semibold">-</span>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-xl border">
+                        <span class="text-xs text-gray-400 block mb-1">Телефон</span><span id="cabPhone" class="font-semibold">-</span>
+                    </div>
+                </div>
+
+                <div id="cabTab-orders" class="hidden space-y-4">
+                    <div id="ordersList" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="delivery-info" class="page-section hidden max-w-2xl mx-auto bg-white p-8 rounded-3xl border shadow-sm space-y-3">
+            <h2 class="text-2xl font-black text-green-600">🚚 Условия доставки и получения</h2>
+            <p class="text-sm text-gray-600">Доставка осуществляется по всем городам РК. Бесплатный порог доставки — 10 000 ₸.</p>
+        </section>
+
+        <section id="contacts-info" class="page-section hidden max-w-2xl mx-auto bg-white p-8 rounded-3xl border shadow-sm space-y-3">
+            <h2 class="text-2xl font-black text-orange-500">📞 Наши контакты</h2>
+            <p class="text-sm text-gray-600">Головной склад: г. Алматы, пр. Абая 150. Телефон поддержки: +7 (707) 123-45-67.</p>
+        </section>
+
+    </main>
+
+    <div id="authModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none modal-fade">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl relative transform scale-95 transition-all">
+            <button onclick="Auth.closeAuthModal()" class="absolute right-4 top-4 text-gray-400 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            <div class="flex justify-center space-x-6 border-b mb-6 text-lg font-bold">
+                <button id="authTabLogin" onclick="Auth.switchTab('login')" class="pb-2">Вход</button>
+                <button id="authTabRegister" onclick="Auth.switchTab('register')" class="pb-2">Регистрация</button>
+            </div>
+            <form id="loginForm" onsubmit="Auth.handleLogin(event)" class="space-y-4">
+                <div><label class="block text-xs font-bold text-gray-600 mb-1">Email</label><input type="email" id="loginEmail" required class="w-full px-4 py-2 border rounded-xl focus:outline-none"></div>
+                <div><label class="block text-xs font-bold text-gray-600 mb-1">Пароль</label><input type="password" id="loginPassword" required class="w-full px-4 py-2 border rounded-xl focus:outline-none"></div>
+                <button type="submit" class="w-full bg-green-600 text-white font-bold py-3 rounded-xl">Войти</button>
+            </form>
+            <form id="registerForm" onsubmit="Auth.handleRegister(event)" class="space-y-3 hidden">
+                <div><label class="block text-xs font-bold text-gray-600 mb-1">Имя</label><input type="text" id="regName" required class="w-full px-3 py-2 border rounded-xl focus:outline-none"></div>
+                <div><label class="block text-xs font-bold text-gray-600 mb-1">Email (строго @gmail.com)</label><input type="email" id="regEmail" required class="w-full px-3 py-2 border rounded-xl focus:outline-none"></div>
+                <div><label class="block text-xs font-bold text-gray-600 mb-1">Телефон</label><input type="tel" id="regPhone" required placeholder="+77XXXXXXXXX" class="w-full px-3 py-2 border rounded-xl focus:outline-none"></div>
+                <div><label class="block text-xs font-bold text-gray-600 mb-1">Пароль (от 6 символов)</label><input type="password" id="regPassword" required class="w-full px-3 py-2 border rounded-xl focus:outline-none"></div>
+                <div><label class="block text-xs font-bold text-gray-600 mb-1">Подтверждение</label><input type="password" id="regPasswordConfirm" required class="w-full px-3 py-2 border rounded-xl focus:outline-none"></div>
+                <button type="submit" class="w-full bg-orange-500 text-white font-bold py-3 rounded-xl">Регистрация</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="cartModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-end p-0 opacity-0 pointer-events-none modal-fade">
+        <div class="bg-white w-full max-w-md h-full p-6 shadow-2xl relative transform translate-x-10 transition-all flex flex-col justify-between">
+            <div>
+                <div class="flex justify-between items-center border-b pb-4 mb-4">
+                    <h2 class="text-xl font-black text-gray-800">🛒 Корзина</h2>
+                    <button onclick="UI.closeCartModal()" class="text-gray-400 text-xl"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="cartItemsList" class="space-y-4 max-h-[65vh] overflow-y-auto no-scrollbar"></div>
+            </div>
+            <div class="border-t pt-4 space-y-4">
+                <div class="flex justify-between text-sm text-gray-500"><span>Доставка:</span><span id="cartDeliveryPrice">0 ₸</span></div>
+                <div class="flex justify-between font-black text-xl"><span>Итого:</span><span id="cartTotalPrice">0 ₸</span></div>
+                <button onclick="UI.openCheckoutModal()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl text-center">Оформить заказ</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="checkoutModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none modal-fade">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl relative transform scale-95 transition-all">
+            <button onclick="UI.closeCheckoutModal()" class="absolute right-4 top-4 text-gray-400 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            <h2 class="text-2xl font-black mb-4">📦 Оформление доставки</h2>
+            <form onsubmit="App.submitOrder(event)" class="space-y-4">
+                <div><label class="block text-xs font-bold text-gray-600 mb-1">Адрес доставки</label><input type="text" id="orderAddress" required class="w-full px-3 py-2 border rounded-xl focus:outline-none"></div>
+                <div class="bg-gray-50 p-4 rounded-2xl border text-sm space-y-1">
+                    <div class="flex justify-between"><span class="text-gray-500">Товары:</span><span id="checkoutGoodsPrice">0 ₸</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Доставка:</span><span id="checkoutDeliveryPrice">0 ₸</span></div>
+                    <hr class="my-2">
+                    <div class="flex justify-between text-base font-bold"><span>К оплате:</span><span id="checkoutFinalPrice" class="text-green-600">0 ₸</span></div>
+                </div>
+                <button type="submit" class="w-full bg-green-600 text-white font-bold py-3 rounded-xl">Подтвердить заказ</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="quickViewModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none modal-fade">
+        <div class="bg-white w-full max-w-2xl rounded-3xl p-6 shadow-2xl relative transform scale-95 transition-all flex flex-col md:flex-row gap-6">
+            <button onclick="UI.closeQuickView()" class="absolute right-4 top-4 text-gray-400 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            <div class="w-full md:w-1/2 flex items-center justify-center bg-gray-50 rounded-2xl p-4"><img id="qvImage" src="" alt="" class="max-h-60 object-contain"></div>
+            <div class="w-full md:w-1/2 flex flex-col justify-between space-y-4">
+                <div>
+                    <span id="qvCategory" class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full font-bold"></span>
+                    <h2 id="qvTitle" class="text-xl font-bold mt-2 text-gray-800"></h2>
+                    <p id="qvBrand" class="text-sm text-gray-400 mt-1"></p>
+                    <div class="text-amber-500 text-sm mt-1"><i class="fa-solid fa-star"></i> <span id="qvRating" class="text-gray-700 font-bold"></span></div>
+                </div>
+                <div class="flex justify-between items-center"><span id="qvPrice" class="text-2xl font-black text-green-600"></span></div>
+                <button id="qvAddToCartBtn" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-2.5 rounded-xl">В корзину</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-gray-900 text-gray-400 pt-8 pb-4 border-t border-gray-800 w-full text-xs text-center">
+        <p>&copy; 2026 Zoopt.KZ. Все права защищены. Разработано на Vanilla JS.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

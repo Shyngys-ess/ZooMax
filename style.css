@@ -1,0 +1,74 @@
+/* Переменные фирменных цветов */
+:root {
+  --zoo-green: #22c55e;
+  --zoo-orange: #f97316;
+}
+
+/* Активный таб в Личном кабинете */
+.active-tab {
+  border-bottom: 3px solid var(--zoo-orange);
+  color: var(--zoo-orange);
+  font-weight: bold;
+}
+
+/* Плавные переходы для модальных окон */
+.modal-fade {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+/* Скрытие системного скроллбара */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Анимация контейнера Toasts (уведомлений) */
+#toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 100;
+  display: flex;
+  flex-col: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+/* Стили и анимация появления Toast */
+.toast-card {
+  pointer-events: auto;
+  min-width: 280px;
+  max-width: 350px;
+  background-color: #ffffff;
+  color: #1f2937;
+  padding: 16px;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  border-left: 5px solid var(--zoo-green);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transform: translateY(20px);
+  opacity: 0;
+  animation: slideIn 0.3s forwards, fadeOut 0.3s linear 3s forwards;
+}
+
+.toast-card.toast-error {
+  border-left-color: #ef4444;
+}
+
+.toast-card.toast-warning {
+  border-left-color: #f59e0b;
+}
+
+@keyframes slideIn {
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
